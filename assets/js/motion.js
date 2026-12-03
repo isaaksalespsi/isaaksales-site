@@ -10,6 +10,7 @@
   // Rolagem suave (Lenis), ligada ao ScrollTrigger
   if (window.Lenis) {
     var lenis = new Lenis({ lerp: 0.1 });
+    window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
