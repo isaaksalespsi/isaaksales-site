@@ -76,7 +76,7 @@
     '<div class="tg-st" data-p="tcci" hidden><h3>Sobre o seu sono</h3><p class="tg-sub">O grupo é online, com 6 a 8 encontros, a partir de março. Aviso quando abrir.</p>' +
       '<p class="tg-gr">há quanto tempo dorme mal</p><div class="tg-ops">' + ops('radio', 'tempo', [['menos de 3 meses', 'Menos de 3 meses'], ['de 3 meses a 1 ano', 'De 3 meses a 1 ano'], ['mais de 1 ano', 'Mais de 1 ano']]) + '</div>' +
       '<p class="tg-gr">usa remédio para dormir</p><div class="tg-ops c2">' + ops('radio', 'remedio', [['sim', 'Sim'], ['não', 'Não']]) + '</div></div>' +
-    '<div class="tg-st" data-p="convite" hidden><h3>Que tipo de convite?</h3><p class="tg-sub">Se preferir, mande os detalhes por e-mail: <a href="mailto:isaaksalespsi@gmail.com">isaaksalespsi@gmail.com</a>.</p><div class="tg-ops c2">' +
+    '<div class="tg-st" data-p="convite" hidden><h3>Que tipo de convite?</h3><p class="tg-sub">Se preferir, mande os detalhes por e-mail: <a href="mailto:contato@isaaksales.com.br">contato@isaaksales.com.br</a>.</p><div class="tg-ops c2">' +
       ops('radio', 'convite', [['aula em instituição de ensino', 'Aula ou curso'], ['palestra em empresa', 'Palestra em empresa'], ['evento ou congresso', 'Evento ou congresso'], ['entrevista, imprensa ou podcast', 'Entrevista ou podcast']]) + '</div></div>' +
     '<div class="tg-st" data-p="periodo" hidden><h3>Quando fica melhor para você?</h3><p class="tg-sub">Todos os atendimentos são online, por vídeo.</p>' +
       '<p class="tg-gr">período</p><div class="tg-ops c2">' + ops('radio', 'periodo', [['manhã', 'Manhã'], ['tarde', 'Tarde'], ['noite', 'Noite'], ['flexível', 'Tanto faz']]) + '</div>' +
