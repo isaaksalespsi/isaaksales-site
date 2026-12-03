@@ -105,6 +105,7 @@ dialog::backdrop{background:rgba(11,47,58,.5)}
 .step .grp{margin:18px 0 8px;font-size:12px;color:#4a5c61;text-transform:uppercase;letter-spacing:.06em}
 .opts{display:grid;gap:8px;grid-template-columns:1fr}
 .opts.two{grid-template-columns:1fr 1fr}
+.opts.dias{grid-template-columns:repeat(3,1fr)}.opts.dias .opt{min-height:46px;padding:8px 12px}
 .opt{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:14px;border:1.5px solid #d7e5e6;background:#fff;cursor:pointer;font-size:15px;line-height:20px;transition:background .15s ease,border-color .15s ease}
 .opt input{position:absolute;opacity:0;pointer-events:none}
 .opt .bx{flex:0 0 20px;height:20px;border:1.5px solid #9dbbc0;border-radius:6px;background:#fff;display:grid;place-items:center}
@@ -130,7 +131,7 @@ dialog::backdrop{background:rgba(11,47,58,.5)}
 .risk2{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#e6f3f3;font-size:12.5px;line-height:18px;color:#0b2f3a}
 .risk2 a{font-weight:700;color:#0b2f3a}
 
-@media (max-width:380px){.opts.two{grid-template-columns:1fr}.lede h1{font-size:26px;line-height:31px}}
+@media (max-width:380px){.opts.two{grid-template-columns:1fr}.opts.dias{grid-template-columns:repeat(2,1fr)}.lede h1{font-size:26px;line-height:31px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -181,7 +182,8 @@ dialog::backdrop{background:rgba(11,47,58,.5)}
 <button type="button" class="chip" data-tema="Emoções difíceis de regular">Emoções difíceis de regular <span aria-hidden="true">+</span></button>
 <button type="button" class="chip" data-tema="Insônia ou sono ruim">Insônia <span aria-hidden="true">+</span></button>
 <button type="button" class="chip" data-tema="TDAH no adulto">TDAH no adulto <span aria-hidden="true">+</span></button>
-<button type="button" class="chip" data-tema="Procrastinação">Procrastinação <span aria-hidden="true">+</span></button>
+<button type="button" class="chip" data-tema="Estudos, rotina e procrastinação">Estudos, rotina e procrastinação <span aria-hidden="true">+</span></button>
+<button type="button" class="chip" data-tema="Diagnóstico ou indicação psiquiátrica">Diagnóstico ou indicação psiquiátrica <span aria-hidden="true">+</span></button>
 <button type="button" class="chip" data-tema="Outro motivo">Outro motivo <span aria-hidden="true">+</span></button>
 </div>
 <p class="note">Atendo adultos, só online, por vídeo. Para insônia crônica, uso a TCC para insônia (TCC-I), o tratamento de primeira linha.</p>
@@ -260,7 +262,8 @@ dialog::backdrop{background:rgba(11,47,58,.5)}
 <label class="opt"><input type="checkbox" name="motivo" value="Emoções difíceis de regular"><span class="bx"></span>Emoções difíceis de regular</label>
 <label class="opt"><input type="checkbox" name="motivo" value="Insônia ou sono ruim"><span class="bx"></span>Insônia ou sono ruim</label>
 <label class="opt"><input type="checkbox" name="motivo" value="TDAH no adulto"><span class="bx"></span>TDAH no adulto</label>
-<label class="opt"><input type="checkbox" name="motivo" value="Procrastinação"><span class="bx"></span>Procrastinação</label>
+<label class="opt"><input type="checkbox" name="motivo" value="Estudos, rotina e procrastinação"><span class="bx"></span>Estudos, rotina e procrastinação</label>
+<label class="opt"><input type="checkbox" name="motivo" value="Diagnóstico ou indicação psiquiátrica"><span class="bx"></span>Diagnóstico ou indicação psiquiátrica</label>
 <label class="opt"><input type="checkbox" name="motivo" value="Outro motivo"><span class="bx"></span>Outro motivo</label>
 <label class="opt"><input type="checkbox" name="motivo" value="Prefiro contar na conversa"><span class="bx"></span>Prefiro contar na conversa</label>
 </div>
@@ -296,13 +299,23 @@ dialog::backdrop{background:rgba(11,47,58,.5)}
 </div>
 
 <div class="step" data-step="periodo" hidden>
-<h3>Qual o melhor período?</h3>
+<h3>Quando fica melhor para você?</h3>
 <p class="sub">Todos os atendimentos são online, por vídeo.</p>
+<p class="grp mono">período</p>
 <div class="opts two">
 <label class="opt"><input type="radio" name="periodo" value="manhã"><span class="bx"></span>Manhã</label>
 <label class="opt"><input type="radio" name="periodo" value="tarde"><span class="bx"></span>Tarde</label>
 <label class="opt"><input type="radio" name="periodo" value="noite"><span class="bx"></span>Noite</label>
 <label class="opt"><input type="radio" name="periodo" value="flexível"><span class="bx"></span>Tanto faz</label>
+</div>
+<p class="grp mono">dias da semana</p>
+<div class="opts dias">
+<label class="opt"><input type="checkbox" name="dia" value="segunda"><span class="bx"></span>Seg</label>
+<label class="opt"><input type="checkbox" name="dia" value="terça"><span class="bx"></span>Ter</label>
+<label class="opt"><input type="checkbox" name="dia" value="quarta"><span class="bx"></span>Qua</label>
+<label class="opt"><input type="checkbox" name="dia" value="quinta"><span class="bx"></span>Qui</label>
+<label class="opt"><input type="checkbox" name="dia" value="sexta"><span class="bx"></span>Sex</label>
+<label class="opt"><input type="checkbox" name="dia" value="qualquer dia"><span class="bx"></span>Qualquer</label>
 </div>
 </div>
 
@@ -349,6 +362,7 @@ Enviar no WhatsApp</a>
   function val(n){var e=form.querySelector('input[name="'+n+'"]:checked');return e?e.value:'';}
   function vals(n){return Array.prototype.map.call(form.querySelectorAll('input[name="'+n+'"]:checked'),function(e){return e.value;});}
 
+  function dias(){var d=vals('dia');if(d.indexOf('qualquer dia')>-1)return 'qualquer dia';return d.join(', ');}
   function rota(){
     var t=val('tipo');
     if(t==='supervisao') return ['tipo','sup','periodo','fim'];
@@ -364,6 +378,7 @@ Enviar no WhatsApp</a>
       if(val('formato')) L.push('• Formato: '+val('formato'));
       if(val('momento')) L.push('• Meu momento: '+val('momento'));
       if(val('periodo')) L.push('• Melhor período: '+val('periodo'));
+      if(dias()) L.push('• Dias: '+dias());
     } else if(t==='convite'){
       L.push(ola+' e gostaria de fazer um convite.','');
       if(val('convite')) L.push('• Tipo: '+val('convite'));
@@ -371,8 +386,9 @@ Enviar no WhatsApp</a>
     } else {
       L.push(ola+' e gostaria de agendar uma primeira conversa.','');
       L.push('• Atendimento: '+(t==='outra'?'terapia para outra pessoa (adulta)':'terapia para mim'));
-      var m=vals('motivo'); if(m.length) L.push('• O que me trouxe: '+m.join(', '));
+      var m=vals('motivo'); if(m.length) L.push('• O que me trouxe: '+m.join('; '));
       if(val('periodo')) L.push('• Melhor período: '+val('periodo'));
+      if(dias()) L.push('• Dias: '+dias());
     }
     return L.join('\n');
   }
@@ -401,9 +417,13 @@ Enviar no WhatsApp</a>
   bVoltar.addEventListener('click',function(){ if(hist.length) mostrar(hist.pop()); });
   nome.addEventListener('input',function(){ if(!editado) msg.value=montar(); atualizar(); });
   msg.addEventListener('input',function(){ editado=true; atualizar(); });
-  form.querySelectorAll('input[name="tipo"],input[name="motivo"],input[name="periodo"],input[name="formato"],input[name="momento"],input[name="convite"]').forEach(function(e){e.addEventListener('change',function(){editado=false;});});
+  form.querySelectorAll('input[name="tipo"],input[name="motivo"],input[name="periodo"],input[name="formato"],input[name="momento"],input[name="convite"],input[name="dia"]').forEach(function(e){e.addEventListener('change',function(){editado=false;});});
   form.querySelectorAll('input[name="tipo"]').forEach(function(e){e.addEventListener('change',function(){bars.forEach(function(b){b.classList.remove('on');});bars[0].classList.add('on');});});
 
+  form.querySelectorAll('input[name="dia"]').forEach(function(e){e.addEventListener('change',function(){
+    if(!e.checked) return;
+    form.querySelectorAll('input[name="dia"]').forEach(function(o){ if(o!==e && ((e.value==='qualquer dia')!==(o.value==='qualquer dia'))) o.checked=false; });
+  });});
   function abrir(tipo,tema){
     form.reset(); editado=false; hist=[];
     if(tipo){ form.querySelector('input[name="tipo"][value="'+tipo+'"]').checked=true; }
