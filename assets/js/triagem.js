@@ -1,5 +1,5 @@
 /* Triagem antes do WhatsApp: formulário curto que monta a mensagem e abre o WhatsApp.
-   Nada é salvo. Uso: qualquer elemento com data-triagem="terapia|outra|supervisao|supervisao:individual|supervisao:grupo|tcci|convite|"
+   Nada é salvo. Uso: qualquer elemento com data-triagem="terapia|outra|supervisao|supervisao:individual|supervisao:grupo|tcci|convite|empresa|"
    (vazio abre na primeira etapa) e, opcionalmente, data-tema="..." para já marcar um motivo.
    Links wa.me continuam no href como reserva para quem estiver sem JavaScript.
    <body data-origem="site|links"> define o "Vim pelo/pela..." quando não há utm_source. */
@@ -67,7 +67,7 @@
     '<div class="tg-fh"><div class="tg-ft"><span class="tg-k" id="tg-tit">agende uma primeira conversa</span><button type="button" class="tg-x" data-tg-fechar aria-label="Fechar">×</button></div><div class="tg-pr" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>' +
     '<div class="tg-fb" data-lenis-prevent>' +
     '<div class="tg-st" data-p="tipo"><h3>Como posso ajudar?</h3><p class="tg-sub">Escolha uma opção.</p><div class="tg-ops">' +
-      ops('radio', 'tipo', [['terapia', 'Terapia para mim'], ['outra', 'Terapia para outra pessoa (adulta)'], ['supervisao', 'Supervisão clínica'], ['tcci', 'Grupo de TCC-I para insônia (lista)'], ['convite', 'Aula, palestra ou entrevista']]) +
+      ops('radio', 'tipo', [['terapia', 'Terapia para mim'], ['outra', 'Terapia para outra pessoa (adulta)'], ['supervisao', 'Supervisão clínica'], ['tcci', 'Grupo de TCC-I para insônia (lista)'], ['empresa', 'Palestra ou programa para empresa'], ['convite', 'Aula, evento ou entrevista']]) +
     '</div></div>' +
     '<div class="tg-st" data-p="motivo" hidden><h3>O que te trouxe até aqui?</h3><p class="tg-sub">Opcional. Marque quantos quiser, ou conte só na conversa.</p><div class="tg-ops c2">' + ops('checkbox', 'motivo', MOTIVOS) + '</div>' + RISCO + '</div>' +
     '<div class="tg-st" data-p="sup" hidden><h3>Sobre a supervisão</h3><p class="tg-sub">Para eu chegar na conversa já sabendo o seu momento.</p>' +
@@ -77,7 +77,9 @@
       '<p class="tg-gr">há quanto tempo dorme mal</p><div class="tg-ops">' + ops('radio', 'tempo', [['menos de 3 meses', 'Menos de 3 meses'], ['de 3 meses a 1 ano', 'De 3 meses a 1 ano'], ['mais de 1 ano', 'Mais de 1 ano']]) + '</div>' +
       '<p class="tg-gr">usa remédio para dormir</p><div class="tg-ops c2">' + ops('radio', 'remedio', [['sim', 'Sim'], ['não', 'Não']]) + '</div></div>' +
     '<div class="tg-st" data-p="convite" hidden><h3>Que tipo de convite?</h3><p class="tg-sub">Se preferir, mande os detalhes por e-mail: <a href="mailto:contato@isaaksales.com.br">contato@isaaksales.com.br</a>.</p><div class="tg-ops c2">' +
-      ops('radio', 'convite', [['aula em instituição de ensino', 'Aula ou curso'], ['palestra em empresa', 'Palestra em empresa'], ['evento ou congresso', 'Evento ou congresso'], ['entrevista, imprensa ou podcast', 'Entrevista ou podcast']]) + '</div></div>' +
+      ops('radio', 'convite', [['aula em instituição de ensino', 'Aula ou curso'], ['evento ou congresso', 'Evento ou congresso'], ['entrevista, imprensa ou podcast', 'Entrevista ou podcast']]) + '</div></div>' +
+    '<div class="tg-st" data-p="empresa" hidden><h3>O que faria sentido para a equipe?</h3><p class="tg-sub">Se preferir, mande os detalhes por e-mail: <a href="mailto:contato@isaaksales.com.br">contato@isaaksales.com.br</a>.</p><div class="tg-ops">' +
+      ops('radio', 'empresa', [['palestra', 'Palestra para a equipe'], ['workshop para lideranças', 'Workshop para lideranças'], ['programa de 6 semanas', 'Programa de 6 semanas'], ['ainda não sei', 'Ainda não sei']]) + '</div></div>' +
     '<div class="tg-st" data-p="periodo" hidden><h3>Quando fica melhor para você?</h3><p class="tg-sub">Todos os atendimentos são online, por vídeo.</p>' +
       '<p class="tg-gr">período</p><div class="tg-ops c2">' + ops('radio', 'periodo', [['manhã', 'Manhã'], ['tarde', 'Tarde'], ['noite', 'Noite'], ['flexível', 'Tanto faz']]) + '</div>' +
       '<p class="tg-gr">dias da semana</p><div class="tg-ops c3">' + ops('checkbox', 'dia', [['segunda', 'Seg'], ['terça', 'Ter'], ['quarta', 'Qua'], ['quinta', 'Qui'], ['sexta', 'Sex'], ['qualquer dia', 'Qualquer']]) + '</div></div>' +
@@ -114,6 +116,7 @@
     if (t === 'supervisao') return ['tipo', 'sup', 'periodo', 'fim'];
     if (t === 'tcci') return ['tipo', 'tcci', 'fim'];
     if (t === 'convite') return ['tipo', 'convite', 'fim'];
+    if (t === 'empresa') return ['tipo', 'empresa', 'fim'];
     return ['tipo', 'motivo', 'periodo', 'fim'];
   }
   function montar() {
@@ -133,6 +136,10 @@
       L.push(ola + ' e gostaria de fazer um convite.', '');
       if (val('convite')) L.push('• Tipo: ' + val('convite'));
       L.push('• Tema e data: ');
+    } else if (t === 'empresa') {
+      L.push(ola + ' e quero uma proposta para a minha empresa.', '');
+      if (val('empresa')) L.push('• Formato: ' + val('empresa'));
+      L.push('• Quem é a equipe e quantas pessoas: ', '• O que está preocupando: ', '• Para quando: ');
     } else {
       L.push(ola + ' e gostaria de agendar uma primeira conversa.', '');
       L.push('• Atendimento: ' + (t === 'outra' ? 'terapia para outra pessoa (adulta)' : 'terapia para mim'));
@@ -143,7 +150,7 @@
   }
   function titulo() {
     var t = val('tipo');
-    tit.textContent = t === 'supervisao' ? 'supervisão clínica' : t === 'tcci' ? 'lista da tcc-i em grupo' : t === 'convite' ? 'convite para aula ou palestra' : 'agende uma primeira conversa';
+    tit.textContent = t === 'supervisao' ? 'supervisão clínica' : t === 'tcci' ? 'lista da tcc-i em grupo' : t === 'empresa' ? 'proposta para empresa' : t === 'convite' ? 'convite para aula ou evento' : 'agende uma primeira conversa';
   }
   function atual() { for (var k in P) { if (!P[k].hidden) return k; } }
   function atualizar() { bE.href = wa(msg.value); }
