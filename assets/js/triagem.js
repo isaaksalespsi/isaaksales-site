@@ -52,6 +52,7 @@
     '.tg-fl input,.tg-fl textarea{width:100%;border:1.5px solid #d7e5e6;border-radius:14px;background:#fff;padding:12px 14px;font:15px/22px Figtree,sans-serif;color:#0b2f3a}' +
     '.tg-fl input:focus,.tg-fl textarea:focus{outline:none;border-color:#1c6e7d;box-shadow:0 0 0 3px rgba(28,110,125,.18)}.tg-fl textarea{min-height:150px;resize:vertical;background:#f2f9f9}' +
     '.tg-pv{margin:0;font-size:12.5px;line-height:18px;color:#4a5c61}' +
+    '.tg-aval{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fdf3d4;font-size:14px;line-height:20px;color:#0b2f3a}' +
     '.tg-risco{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#e6f3f3;font-size:12.5px;line-height:18px;color:#0b2f3a}.tg-risco a{font-weight:700;color:#0b2f3a}' +
     '.tg-ff{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px 20px}' +
     '.tg-bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:#0b2f3a;color:#f4f8f7;font:600 15.5px/1 Figtree,sans-serif;cursor:pointer;text-decoration:none}' +
@@ -64,7 +65,7 @@
 
   var html = '' +
     '<form class="tg-fw" method="dialog" novalidate>' +
-    '<div class="tg-fh"><div class="tg-ft"><span class="tg-k" id="tg-tit">agende uma primeira conversa</span><button type="button" class="tg-x" data-tg-fechar aria-label="Fechar">×</button></div><div class="tg-pr" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>' +
+    '<div class="tg-fh"><div class="tg-ft"><span class="tg-k" id="tg-tit">Agende sua primeira sessão</span><button type="button" class="tg-x" data-tg-fechar aria-label="Fechar">×</button></div><div class="tg-pr" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>' +
     '<div class="tg-fb" data-lenis-prevent>' +
     '<div class="tg-st" data-p="tipo"><h3>Como posso ajudar?</h3><p class="tg-sub">Escolha uma opção.</p><div class="tg-ops">' +
       ops('radio', 'tipo', [['terapia', 'Terapia para mim'], ['outra', 'Terapia para outra pessoa (adulta)'], ['supervisao', 'Supervisão clínica'], ['tcci', 'Grupo de TCC-I para insônia (lista)'], ['empresa', 'Palestra ou programa para empresa'], ['convite', 'Aula, evento ou entrevista']]) +
@@ -86,6 +87,7 @@
     '<div class="tg-st" data-p="fim" hidden><h3>Quase lá.</h3><p class="tg-sub">Como posso te chamar? A mensagem fica assim, e dá para editar.</p>' +
       '<label class="tg-fl"><span>Seu nome <em>(opcional)</em></span><input type="text" id="tg-nome" autocomplete="given-name" placeholder="Ex.: Ana"></label>' +
       '<label class="tg-fl"><span>Mensagem</span><textarea id="tg-msg" rows="7"></textarea></label>' +
+      '<p class="tg-aval" hidden>A primeira sessão é uma avaliação de 50 minutos, com o mesmo valor das demais. Te passo valor e horários no WhatsApp.</p>' +
       '<p class="tg-pv">Nada fica salvo nesta página. A mensagem só sai quando você tocar no botão e enviar no WhatsApp.</p></div>' +
     '</div>' +
     '<div class="tg-ff"><button type="button" class="tg-bt gh" id="tg-voltar">Voltar</button><button type="button" class="tg-bt" id="tg-seguir">Continuar →</button>' +
@@ -141,7 +143,7 @@
       if (val('empresa')) L.push('• Formato: ' + val('empresa'));
       L.push('• Quem é a equipe e quantas pessoas: ', '• O que está preocupando: ', '• Para quando: ');
     } else {
-      L.push(ola + ' e gostaria de agendar uma primeira conversa.', '');
+      L.push(ola + ' e gostaria de agendar uma primeira sessão.', '');
       L.push('• Atendimento: ' + (t === 'outra' ? 'terapia para outra pessoa (adulta)' : 'terapia para mim'));
       var m = vals('motivo'); if (m.length) L.push('• O que me trouxe: ' + m.join('; '));
       quando();
@@ -150,7 +152,7 @@
   }
   function titulo() {
     var t = val('tipo');
-    tit.textContent = t === 'supervisao' ? 'supervisão clínica' : t === 'tcci' ? 'lista da tcc-i em grupo' : t === 'empresa' ? 'proposta para empresa' : t === 'convite' ? 'convite para aula ou evento' : 'agende uma primeira conversa';
+    tit.textContent = t === 'supervisao' ? 'supervisão clínica' : t === 'tcci' ? 'lista da tcc-i em grupo' : t === 'empresa' ? 'proposta para empresa' : t === 'convite' ? 'convite para aula ou evento' : 'Agende sua primeira sessão';
   }
   function atual() { for (var k in P) { if (!P[k].hidden) return k; } }
   function atualizar() { bE.href = wa(msg.value); }
@@ -161,6 +163,7 @@
     bars.forEach(function (b, j) { b.classList.toggle('on', i >= 0 && j <= Math.round(i * (bars.length - 1) / (r.length - 1))); });
     bV.style.visibility = hist.length ? 'visible' : 'hidden';
     var fim = id === 'fim'; bS.hidden = fim; bE.hidden = !fim;
+    var ter = ['supervisao', 'tcci', 'convite', 'empresa'].indexOf(val('tipo')) < 0; dlg.querySelector('.tg-aval').hidden = !ter; // só nos caminhos de terapia
     if (fim) { if (!editado) msg.value = montar(); atualizar(); }
     dlg.querySelector('.tg-fb').scrollTop = 0;
   }
