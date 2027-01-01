@@ -62,7 +62,7 @@
     '.tg-risco{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#e6f3f3;font-size:12.5px;line-height:18px;color:#0b2f3a}.tg-risco a{font-weight:700;color:#0b2f3a}' +
     '.tg-ff{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px 20px}' +
     '.tg-bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:#0b2f3a;color:#f4f8f7;font:600 15.5px/1 Figtree,sans-serif;cursor:pointer;text-decoration:none}' +
-    '.tg-bt:hover{color:#f6c944}.tg-bt.gh{background:transparent;color:#0b2f3a;padding:0 8px}.tg-bt.gh:hover{color:#1c6e7d}.tg-bt[hidden]{display:none}' +
+    '.tg-bt{white-space:nowrap}.tg-bt svg{width:20px;height:20px;flex:0 0 20px}.tg-bt:hover{color:#f6c944}.tg-bt.gh{background:transparent;color:#0b2f3a;padding:0 8px}.tg-bt.gh:hover{color:#1c6e7d}.tg-bt[hidden]{display:none}' +
     '@media (max-width:380px){.tg-ops.c2{grid-template-columns:1fr}.tg-ops.c3{grid-template-columns:repeat(2,1fr)}}' +
     '@media (prefers-reduced-motion:reduce){.tg-fab,.tg-op,.tg-pr i{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -221,7 +221,7 @@
   nome.addEventListener('input', function () { if (!editado) msg.value = montar(); atualizar(); });
   msg.addEventListener('input', function () { editado = true; atualizar(); });
   form.addEventListener('change', function (e) {
-    if ([nome, msg, tel, aceite, isca].indexOf(e.target) > -1) return;
+    if ([nome, msg, tel, aceite, isca].indexOf(e.target) > -1) { if (e.target !== msg) erro.hidden = true; return; }
     editado = false;
     if (e.target.name === 'tipo') { titulo(); bars.forEach(function (b, j) { b.classList.toggle('on', j === 0); }); }
     if (e.target.name === 'dia' && e.target.checked) {
