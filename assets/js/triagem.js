@@ -95,7 +95,7 @@
       '<label class="tg-fl"><span>Seu WhatsApp, com DDD</span><input type="tel" id="tg-tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Ex.: 84 99999-9999"></label>' +
       '<div class="tg-isca" aria-hidden="true"><label>Site<input type="text" id="tg-site" tabindex="-1" autocomplete="off"></label></div>' +
       '<p class="tg-aval" hidden>A primeira sessão é uma avaliação de 50 minutos, com o mesmo valor das demais. Te passo valor e horários no WhatsApp.</p>' +
-      '<label class="tg-ok"><input type="checkbox" id="tg-aceite"><span>Autorizo guardar meu nome, telefone, tipo de atendimento e preferências de horário para receber resposta. Veja a <a href="/privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</span></label>' +
+      '<label class="tg-ok"><input type="checkbox" id="tg-aceite"><span>Autorizo Isaak Sales a guardar meu nome, telefone e as opções deste pedido, inclusive se procuro terapia, para responder ao meu contato. Os dados ficam no Google, que pode armazená-los fora do Brasil, e são apagados em até 6 meses se eu não começar atendimento. Posso pedir a exclusão antes em contato@isaaksales.com.br. Li a <a href="/privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</span></label>' +
       '<p class="tg-erro" role="alert" hidden></p>' +
       '<p class="tg-pv" id="tg-nsalva"></p>' +
       '<button type="button" class="tg-dir" id="tg-direto">Prefiro ir direto ao WhatsApp, sem salvar meus dados</button></div>' +
@@ -178,7 +178,7 @@
     bV.style.visibility = hist.length ? 'visible' : 'hidden';
     var zap = id === 'zap'; bS.hidden = zap; bE.hidden = !zap; if (zap) bars.forEach(function (b) { b.classList.add('on'); });
     bS.textContent = id === 'fim' ? 'Enviar contato' : 'Continuar →'; erro.hidden = true;
-    if (id === 'fim') dlg.querySelector('#tg-nsalva').textContent = { terapia: 'O motivo que você marcou não fica salvo. Ele vai só na mensagem do WhatsApp.', outra: 'O motivo que você marcou não fica salvo. Ele vai só na mensagem do WhatsApp.', tcci: 'As respostas sobre sono e remédio não ficam salvas. Elas vão só na mensagem do WhatsApp.' }[val('tipo')] || '';
+    if (id === 'fim') dlg.querySelector('#tg-nsalva').textContent = { terapia: 'O motivo que você marcou não fica salvo. Ele vai só na mensagem do WhatsApp.', outra: 'Deixe o seu nome e telefone, não os da outra pessoa. O motivo que você marcou não fica salvo.', tcci: 'As respostas sobre sono e remédio não ficam salvas. Elas vão só na mensagem do WhatsApp.' }[val('tipo')] || '';
     var ter = ['supervisao', 'tcci', 'convite', 'empresa'].indexOf(val('tipo')) < 0; dlg.querySelector('.tg-aval').hidden = !ter; // só nos caminhos de terapia
     if (zap) { if (!editado) msg.value = montar(); atualizar(); }
     dlg.querySelector('.tg-fb').scrollTop = 0;
