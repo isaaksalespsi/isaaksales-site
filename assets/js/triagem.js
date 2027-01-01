@@ -1,5 +1,6 @@
-/* Triagem antes do WhatsApp: formulário curto que monta a mensagem e abre o WhatsApp.
-   Nada é salvo. Uso: qualquer elemento com data-triagem="terapia|outra|supervisao|supervisao:individual|supervisao:grupo|tcci|convite|empresa|"
+/* Triagem antes do WhatsApp: formulário curto que registra o contato (com aceite) e depois abre o WhatsApp.
+   Vão para /api/contato: nome, telefone, tipo, período, dias, formato e origem. Motivo, sono, remédio e mensagem não são enviados.
+   Uso: qualquer elemento com data-triagem="terapia|outra|supervisao|supervisao:individual|supervisao:grupo|tcci|convite|empresa|"
    (vazio abre na primeira etapa) e, opcionalmente, data-tema="..." para já marcar um motivo.
    Links wa.me continuam no href como reserva para quem estiver sem JavaScript.
    <body data-origem="site|links"> define o "Vim pelo/pela..." quando não há utm_source. */
@@ -12,6 +13,7 @@
   var padrao = body.dataset.origem === 'links' ? 'pela sua página de links' : 'pelo site';
   try { if (porOrigem[src]) sessionStorage.setItem('tg-origem', src); else src = sessionStorage.getItem('tg-origem') || ''; } catch (e) {}
   var origem = porOrigem[src] || padrao;
+  var nomeOrigem = { ig: 'Instagram', instagram: 'Instagram', linkedin: 'LinkedIn', doctoralia: 'Doctoralia', google: 'Google' }[src] || (body.dataset.origem === 'links' ? 'Página de links' : 'Site');
   function wa(t) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t); }
 
   var MOTIVOS = ['Autocobrança e perfeccionismo', 'Esgotamento', 'Ansiedade', 'Emoções difíceis de regular', 'Insônia ou sono ruim', 'TDAH no adulto', 'Estudos, rotina e procrastinação', 'Diagnóstico ou indicação psiquiátrica', 'Outro motivo', 'Prefiro contar na conversa'];
@@ -53,6 +55,10 @@
     '.tg-fl input:focus,.tg-fl textarea:focus{outline:none;border-color:#1c6e7d;box-shadow:0 0 0 3px rgba(28,110,125,.18)}.tg-fl textarea{min-height:150px;resize:vertical;background:#f2f9f9}' +
     '.tg-pv{margin:0;font-size:12.5px;line-height:18px;color:#4a5c61}' +
     '.tg-aval{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fdf3d4;font-size:14px;line-height:20px;color:#0b2f3a}' +
+    '.tg-ok{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;font-size:14px;line-height:20px;cursor:pointer}.tg-ok input{flex:0 0 22px;width:22px;height:22px;margin:0;accent-color:#0b2f3a}.tg-ok a{color:#1c6e7d}' +
+    '.tg-erro{margin:0 0 12px;font-size:14px;line-height:20px;font-weight:600;color:#a3291c}' +
+    '.tg-dir{border:0;background:none;padding:6px 0;font:500 14px/20px Figtree,sans-serif;color:#1c6e7d;text-decoration:underline;cursor:pointer;text-align:left}' +
+    '.tg-isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.tg-bt:disabled{opacity:.6;cursor:default}' +
     '.tg-risco{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#e6f3f3;font-size:12.5px;line-height:18px;color:#0b2f3a}.tg-risco a{font-weight:700;color:#0b2f3a}' +
     '.tg-ff{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px 20px}' +
     '.tg-bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:#0b2f3a;color:#f4f8f7;font:600 15.5px/1 Figtree,sans-serif;cursor:pointer;text-decoration:none}' +
@@ -84,14 +90,21 @@
     '<div class="tg-st" data-p="periodo" hidden><h3>Quando fica melhor para você?</h3><p class="tg-sub">Todos os atendimentos são online, por vídeo.</p>' +
       '<p class="tg-gr">período</p><div class="tg-ops c2">' + ops('radio', 'periodo', [['manhã', 'Manhã'], ['tarde', 'Tarde'], ['noite', 'Noite'], ['flexível', 'Tanto faz']]) + '</div>' +
       '<p class="tg-gr">dias da semana</p><div class="tg-ops c3">' + ops('checkbox', 'dia', [['segunda', 'Seg'], ['terça', 'Ter'], ['quarta', 'Qua'], ['quinta', 'Qui'], ['sexta', 'Sex'], ['qualquer dia', 'Qualquer']]) + '</div></div>' +
-    '<div class="tg-st" data-p="fim" hidden><h3>Quase lá.</h3><p class="tg-sub">Como posso te chamar? A mensagem fica assim, e dá para editar.</p>' +
-      '<label class="tg-fl"><span>Seu nome <em>(opcional)</em></span><input type="text" id="tg-nome" autocomplete="given-name" placeholder="Ex.: Ana"></label>' +
-      '<label class="tg-fl"><span>Mensagem</span><textarea id="tg-msg" rows="7"></textarea></label>' +
+    '<div class="tg-st" data-p="fim" hidden><h3>Quase lá.</h3><p class="tg-sub">Deixe seu contato. Na próxima tela você pode continuar no WhatsApp.</p>' +
+      '<label class="tg-fl"><span>Seu nome</span><input type="text" id="tg-nome" autocomplete="name" maxlength="80" placeholder="Ex.: Ana"></label>' +
+      '<label class="tg-fl"><span>Seu WhatsApp, com DDD</span><input type="tel" id="tg-tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="Ex.: 84 99999-9999"></label>' +
+      '<div class="tg-isca" aria-hidden="true"><label>Site<input type="text" id="tg-site" tabindex="-1" autocomplete="off"></label></div>' +
       '<p class="tg-aval" hidden>A primeira sessão é uma avaliação de 50 minutos, com o mesmo valor das demais. Te passo valor e horários no WhatsApp.</p>' +
-      '<p class="tg-pv">Nada fica salvo nesta página. A mensagem só sai quando você tocar no botão e enviar no WhatsApp.</p></div>' +
+      '<label class="tg-ok"><input type="checkbox" id="tg-aceite"><span>Autorizo guardar meu nome, telefone, tipo de atendimento e preferências de horário para receber resposta. Veja a <a href="/privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</span></label>' +
+      '<p class="tg-erro" role="alert" hidden></p>' +
+      '<p class="tg-pv" id="tg-nsalva"></p>' +
+      '<button type="button" class="tg-dir" id="tg-direto">Prefiro ir direto ao WhatsApp, sem salvar meus dados</button></div>' +
+    '<div class="tg-st" data-p="zap" hidden><h3 id="tg-zt" tabindex="-1"></h3><p class="tg-sub" id="tg-zs"></p>' +
+      '<label class="tg-fl"><span>Mensagem <em>(dá para editar)</em></span><textarea id="tg-msg" rows="7"></textarea></label>' +
+      '<p class="tg-pv">O texto da mensagem não fica salvo no site. Ele só sai quando você enviar no WhatsApp.</p></div>' +
     '</div>' +
     '<div class="tg-ff"><button type="button" class="tg-bt gh" id="tg-voltar">Voltar</button><button type="button" class="tg-bt" id="tg-seguir">Continuar →</button>' +
-    '<a class="tg-bt" id="tg-enviar" href="#" target="_blank" rel="noopener" hidden>' + CHAT + 'Enviar no WhatsApp</a></div>' +
+    '<a class="tg-bt" id="tg-enviar" href="#" target="_blank" rel="noopener" hidden>' + CHAT + 'Continuar no WhatsApp</a></div>' +
     '</form>';
 
   var dlg = document.createElement('dialog');
@@ -108,7 +121,8 @@
   var bars = dlg.querySelectorAll('.tg-pr i');
   var bV = dlg.querySelector('#tg-voltar'), bS = dlg.querySelector('#tg-seguir'), bE = dlg.querySelector('#tg-enviar');
   var nome = dlg.querySelector('#tg-nome'), msg = dlg.querySelector('#tg-msg'), tit = dlg.querySelector('#tg-tit');
-  var hist = [], editado = false;
+  var tel = dlg.querySelector('#tg-tel'), aceite = dlg.querySelector('#tg-aceite'), isca = dlg.querySelector('#tg-site'), erro = dlg.querySelector('.tg-erro');
+  var hist = [], editado = false, vez = 0;
 
   function val(n) { var e = form.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; }
   function vals(n) { return Array.prototype.map.call(form.querySelectorAll('input[name="' + n + '"]:checked'), function (e) { return e.value; }); }
@@ -162,13 +176,44 @@
     var r = rota(), i = r.indexOf(id);
     bars.forEach(function (b, j) { b.classList.toggle('on', i >= 0 && j <= Math.round(i * (bars.length - 1) / (r.length - 1))); });
     bV.style.visibility = hist.length ? 'visible' : 'hidden';
-    var fim = id === 'fim'; bS.hidden = fim; bE.hidden = !fim;
+    var zap = id === 'zap'; bS.hidden = zap; bE.hidden = !zap; if (zap) bars.forEach(function (b) { b.classList.add('on'); });
+    bS.textContent = id === 'fim' ? 'Enviar contato' : 'Continuar →'; erro.hidden = true;
+    if (id === 'fim') dlg.querySelector('#tg-nsalva').textContent = { terapia: 'O motivo que você marcou não fica salvo. Ele vai só na mensagem do WhatsApp.', outra: 'O motivo que você marcou não fica salvo. Ele vai só na mensagem do WhatsApp.', tcci: 'As respostas sobre sono e remédio não ficam salvas. Elas vão só na mensagem do WhatsApp.' }[val('tipo')] || '';
     var ter = ['supervisao', 'tcci', 'convite', 'empresa'].indexOf(val('tipo')) < 0; dlg.querySelector('.tg-aval').hidden = !ter; // só nos caminhos de terapia
-    if (fim) { if (!editado) msg.value = montar(); atualizar(); }
+    if (zap) { if (!editado) msg.value = montar(); atualizar(); }
     dlg.querySelector('.tg-fb').scrollTop = 0;
   }
+  function falha(texto, campo) { erro.textContent = texto; erro.hidden = false; if (campo) campo.focus(); }
+  function irZap(titulo, texto, volta) {
+    dlg.querySelector('#tg-zt').textContent = titulo; dlg.querySelector('#tg-zs').textContent = texto;
+    if (volta) hist.push('fim'); else hist = [];
+    mostrar('zap'); dlg.querySelector('#tg-zt').focus();
+  }
+  function registrar() {
+    var t = val('tipo'), n = nome.value.trim(), f = tel.value.replace(/\D/g, '');
+    if (!n) return falha('Escreva seu nome.', nome);
+    if (f.length < 10 || f.length > 15) return falha('Confira o número, com DDD.', tel);
+    if (!aceite.checked) return falha('Marque a autorização para eu guardar seu contato, ou vá direto ao WhatsApp.', aceite);
+    erro.hidden = true; bS.disabled = true; bS.textContent = 'Enviando…';
+    var minha = vez;
+    var dados = { tipo: t, nome: n, telefone: f, origem: nomeOrigem, aceite: true, site: isca.value };
+    if (rota().indexOf('periodo') > -1) { dados.periodo = val('periodo'); dados.dias = vals('dia'); }
+    if (t === 'supervisao') dados.detalhe = val('formato');
+    if (t === 'empresa' || t === 'convite') dados.detalhe = val(t);
+    fetch('/api/contato', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) })
+      .then(function (r) { return r.json(); }).then(function (r) { return r.ok === true; }).catch(function () { return false; })
+      .then(function (ok) {
+        bS.disabled = false;
+        if (minha !== vez) return;
+        if (ok) irZap('Recebi seu contato.', 'Vou te responder pelo WhatsApp. Se quiser adiantar a conversa, envie esta mensagem.');
+        else irZap('Não consegui registrar seu contato.', 'Para eu receber, envie esta mensagem pelo WhatsApp.', true);
+      });
+  }
+  dlg.querySelector('#tg-direto').addEventListener('click', function () { if (!bS.disabled) irZap('Vamos ao WhatsApp.', 'Nenhum dado foi salvo. A mensagem fica assim:', true); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); if (!bS.hidden && !bS.disabled) bS.click(); });
   bS.addEventListener('click', function () {
     var id = atual();
+    if (id === 'fim') return registrar();
     if (id === 'tipo' && !val('tipo')) { P.tipo.querySelector('input').focus(); return; }
     var r = rota(); hist.push(id); mostrar(r[r.indexOf(id) + 1]);
   });
@@ -176,7 +221,7 @@
   nome.addEventListener('input', function () { if (!editado) msg.value = montar(); atualizar(); });
   msg.addEventListener('input', function () { editado = true; atualizar(); });
   form.addEventListener('change', function (e) {
-    if (e.target === nome || e.target === msg) return;
+    if ([nome, msg, tel, aceite, isca].indexOf(e.target) > -1) return;
     editado = false;
     if (e.target.name === 'tipo') { titulo(); bars.forEach(function (b, j) { b.classList.toggle('on', j === 0); }); }
     if (e.target.name === 'dia' && e.target.checked) {
@@ -187,7 +232,7 @@
 
   function lenis(on) { var l = window.__lenis; if (l) { try { on ? l.start() : l.stop(); } catch (e) {} } }
   function abrir(chave, tema) {
-    form.reset(); editado = false; hist = [];
+    vez++; bS.disabled = false; form.reset(); editado = false; hist = [];
     var p = (chave || '').split(':'), tipo = p[0], sub = p[1];
     if (tipo) { var r = form.querySelector('input[name="tipo"][value="' + tipo + '"]'); if (r) r.checked = true; else tipo = ''; }
     if (sub === 'individual') form.querySelector('input[name="formato"][value="individual"]').checked = true;
@@ -197,7 +242,7 @@
     lenis(false);
     if (tipo) { hist = ['tipo']; mostrar(rota()[1]); } else mostrar('tipo');
   }
-  dlg.addEventListener('close', function () { lenis(true); });
+  dlg.addEventListener('close', function () { vez++; lenis(true); });
   dlg.querySelector('[data-tg-fechar]').addEventListener('click', function () { dlg.close(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   bE.addEventListener('click', function () { setTimeout(function () { dlg.close(); }, 400); });
